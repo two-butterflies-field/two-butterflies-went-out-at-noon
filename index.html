@@ -26714,7 +26714,7 @@ const applyOrig = (o, r) => { ORIGINAL = o; READING_SP = r; READING = unspace(r)
 $('oAuto').onclick = async () => { const o = $('oIn').value.trim(); if (!o) return; if (!/[\u3040-\u30ff\u4e00-\u9fff]/.test(o)) { $('rIn').value = o; return; } $('oMsg').textContent = '解析器を読み込んで読みを付けている…（初回だけ数十秒かかる）'; try { $('rIn').value = await jaAutoReading(o); $('oMsg').textContent = '読みを付けた。間違いがあれば直してから「変える」を押してください。'; } catch (e) { $('oMsg').textContent = '読みを自動で付けられなかった（解析器の辞書を読み込めない）。読みを手で入れてください。'; } };
 $('oForm').onsubmit = async e => { e.preventDefault(); if (!$('rIn').value.trim() && $('oIn').value.trim()) { await $('oAuto').onclick(); if (!$('rIn').value.trim()) return; } const o = $('oIn').value.trim().replace(/[ \t]+\n/g, '\n'), r = $('rIn').value.trim().replace(/[ \t]+\n/g, '\n').replace(/[\u30A1-\u30F6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)); if (!o || !r) { $('oMsg').textContent = '原文と読みの両方を入れてください。'; return; } if (/[^\u3041-\u3096\u30FC\sA-Za-z0-9'、。！？!?,.・]/.test(r)) { $('oMsg').textContent = '読みは、ひらがな・英字・ー・句読点・空白だけで入れてください（漢字の読みは自動では付けられません）。'; return; } applyOrig(o, r); $('oForm').hidden = true; };
 $('oReset').onclick = () => { applyOrig(ORIGS[SLOT].o, ORIGS[SLOT].r); $('oForm').hidden = true; };
-renderOrig(); renderExps(); renderCond(); renderMats(); renderBox(); scInit();
+renderOrig(); renderExps(); renderCond(); if (!window.WORKS_FIELD) renderMats(); renderBox(); scInit(); /* Field covers the tool: its own results are not drawn underneath */
 new MutationObserver(dlState).observe($('box'), { childList: true });
 
 /* ===== 動画の下書き（tool.html#video）：3つの道 × 8つの規則 = 24 場面を順に見せる。1場面 2.5 秒、約1分。
@@ -26731,7 +26731,7 @@ if (window.WORKS_FIELD) (async () => {
   const ov = document.createElement('div'); ov.id = 'fld';
   ov.innerHTML = `<style>#fld{position:fixed;inset:0;z-index:99;background:#fff;color:#111;overflow:hidden;user-select:none;-webkit-user-select:none;font:13px "Noto Serif",serif;cursor:default;touch-action:none}
 #fld .t{position:fixed;left:0;right:0;top:18px;text-align:center;pointer-events:none;z-index:5}#fld .b{position:fixed;left:0;right:0;bottom:16px;text-align:center;pointer-events:none;z-index:5;min-height:1.4em}#fld .n{position:fixed;right:22px;bottom:16px;z-index:2;pointer-events:none;color:#777}#fld .ctl{position:fixed;right:18px;top:14px;z-index:6;display:flex;gap:6px}#fld .ctl button{font:12px "Noto Serif",serif;background:#fff;color:#111;border:1px solid #111;padding:3px 9px;cursor:pointer}#fld .ctl button:hover{background:#111;color:#fff}#fld .l{position:fixed;left:22px;bottom:16px;z-index:2;pointer-events:none;color:#777;font-size:11px;line-height:1.5}
-#fld svg.bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}#fld .w{position:absolute;left:0;top:0;transform-origin:0 0}#fld .r{position:absolute;left:0;top:0;width:0;height:0;transform:rotate(var(--th,0rad))}#fld.moving .w,#fld.moving .r,#fld.moving .sp{will-change:transform}#fld canvas.lc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#fld svg.ln{position:absolute;overflow:visible}#fld .sp{position:absolute;transform:translate(-50%,-50%) rotate(calc(-1 * var(--th,0rad))) scale(var(--s,1));transition:opacity .25s;width:max-content;cursor:default;backface-visibility:hidden}#fld .sp img,#fld .sp canvas{display:block;max-width:520px;max-height:380px}
+#fld svg.bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}#fld .w{position:absolute;left:0;top:0;transform-origin:0 0}#fld .r{position:absolute;left:0;top:0;width:0;height:0;transform:rotate(var(--th,0rad))}#fld.moving .w,#fld.moving .r{will-change:transform}@media (hover:hover) and (pointer:fine){#fld.moving .sp{will-change:transform}}#fld canvas.lc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#fld svg.ln{position:absolute;overflow:visible}#fld .sp{position:absolute;transform:translate(-50%,-50%) rotate(calc(-1 * var(--th,0rad))) scale(var(--s,1));transition:opacity .25s;width:max-content;cursor:default;backface-visibility:hidden}#fld .sp img,#fld .sp canvas{display:block;max-width:520px;max-height:380px}
 #fld .sp .tx{font:34px/1.4 "Noto Sans JP","Noto Sans KR",sans-serif;width:600px;white-space:normal;overflow-wrap:anywhere}#fld .o{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font:500 240px/1.25 "Noto Sans JP",sans-serif;width:max-content;text-align:center;letter-spacing:-.01em;white-space:pre}
 #fld .pn{position:absolute;transform:translate(-50%,-50%) rotate(calc(-1 * var(--th,0rad)));font:110px/1.3 "Noto Sans JP","Noto Sans KR",sans-serif;color:#111;width:1500px;text-align:center}#fld.focus svg.ln line[data-i]{stroke-opacity:.15}#fld.focus .sp{opacity:.12}#fld.focus .sp.on{opacity:1;z-index:3}#fld .zm{position:fixed;inset:0;z-index:4;background:#fff;display:none;place-items:center;cursor:default}#fld .zm.on{display:grid}#fld .zm .in{width:84vw;height:72vh;display:grid;place-items:center}#fld .zm img,#fld .zm canvas{width:100%;height:100%;object-fit:contain;min-width:0;min-height:0}#fld .zm .tx{font:28px/1.45 "Noto Sans JP","Noto Sans KR",sans-serif;max-width:min(84vw,900px);max-height:72vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}#fld .zm .tx.s{font-size:18px}#fld .zm .tx.big{font-size:min(4.6vw,60px);line-height:1.35;text-align:center;white-space:pre-wrap}
 #fld .msg{position:fixed;inset:0;display:grid;place-items:center;color:#777;z-index:3;background:#fff}</style>
@@ -26748,41 +26748,55 @@ if (window.WORKS_FIELD) (async () => {
   const isProc = m => /^仕組み|コピーできる文字/.test(m.label) || (m.tags || []).some(t => ['仕組み', '仕組み図', '過程', 'データ', '表', '途中', '規則', '指示文'].includes(t));
   const lev = (a, b) => { a = [...a]; b = [...b]; if (!a.length || !b.length) return Math.max(a.length, b.length); let p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[b.length]; };
   const dist = (t, s) => { const T = String(t).replace(/\s+/g, ' ').trim().slice(0, 600), S = String(s).replace(/\s+/g, ' ').trim(); return Math.min(1, lev(T, S) / Math.max([...T].length, [...S].length, 1)); };
+  /* phones: smaller thumbnails and line canvas, fewer layers (memory) */
+  const TOUCH = matchMedia('(hover: none), (pointer: coarse)').matches, TW = TOUCH ? 360 : 480, DPR = () => Math.min(devicePixelRatio || 1, TOUCH ? 2 : 3);
+  /* one path at a time holds the engine's globals (SLOT, units, …): gathering and opening a moving score take turns */
+  let LOCK = Promise.resolve(); const locked = fn => { const r = LOCK.then(fn, fn); LOCK = r.catch(() => {}); return r; };
+  const useSlot = s => { SLOT = s; loadSlot(); buildUnits(); };
   const keep = SLOT, all = [], texts = {};
-  for (const [slot, code] of PATHS) {
-    SLOT = slot; loadSlot(); buildUnits(); texts[slot] = ORIGINAL;
-    for (const rule of Object.keys(RULES)) { $('fM').textContent = `gathering… ${code} ${rule}`; cur = rule; let r; try { r = await MATS[rule](); } catch (e) { r = { mats: [] }; }
-      for (const m0 of (r.mats || [])) { const m = Object.assign({ exp: rule }, m0); if (m.kind === 'sound' || isProc(m)) continue; const sp = { slot, code, rule, cap: String(shortCap(m)).replace(/^\d{3}\s+/, '') };
-        try {
-          if (m.kind === 'motion' && m.mot.score) { const a = await scoreAnim(m.mot), c = document.createElement('canvas'); c.width = 1600; c.height = 900; scoreDraw(a, c.getContext('2d'), a.dur * 0.45, ''); sp.el = c; sp.d = 1; sp.anim = a; }
-          else if (m.kind === 'motion') { const sc = await motScan(m.mot), c = document.createElement('canvas'); c.width = 960; c.height = 540; motFrame(c.getContext('2d'), sc, 0.05 + (motDur(sc, m.mot.speed) - 0.35) * 0.5, m.mot.type, m.mot.speed); sp.el = c; sp.d = 1; sp.scan = sc; sp.mot = m.mot; }
-          else if (m.kind === 'visual' || m.kind === 'art' || m.kind === 'build') { const svg0 = m.svg || (m.kind === 'art' ? artSVG(m.rows) : buildSVG(m.build)); const img = await imgOf(m.kind === 'visual' ? visualOnly(svg0) : svg0); if (!img) continue; sp.el = img; sp.d = 1; }
-          else { const t = String(m.text || (m.rows || []).join('\n')); if (!t.trim()) continue; sp.text = t; sp.d = dist(t, ORIGINAL); }
-        } catch (e) { continue; }
-        all.push(sp); } } }
-  SLOT = keep; loadSlot(); buildUnits(); cur = SINGLE || store.get('exp001-cur', '01');
+  for (const [slot] of PATHS) { useSlot(slot); texts[slot] = ORIGINAL; } useSlot(keep);
   /* layout: the original at (0,0), large: the one entrance. JA / KO hang from translation nodes one step out; each path gets a third of the circle.
      Results come in different sizes (seeded), so the field has a rhythm; distance from the centre keeps its meaning.
-     A sideways slide (trackpad) or ← → turns everything except the original around it */
-  const R0 = 2900, R1 = 5000, RN = 2300, C = 0, rnd = (s => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; })(7), W = $('fW'), L = $('fL');
-  L.setAttribute('width', 1); L.setAttribute('height', 1); L.style.left = '0px'; L.style.top = '0px'; /* a 1-px svg that draws outside itself: a huge one is not rendered */
-  const mid = { 1: -Math.PI / 2, 2: Math.PI * 5 / 6, 3: Math.PI / 6 }, NS = 'http://www.w3.org/2000/svg', mk = (t, at) => { const e = document.createElementNS(NS, t); for (const k in at) e.setAttribute(k, at[k]); L.appendChild(e); return e; };
+     The scene is set first; results join it one by one as they are made, in the same order and with the same seed, so the layout does not change */
+  const R0 = 2900, R1 = 5000, RN = 2300, rnd = (s => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; })(7), W = $('fW');
+  const mid = { 1: -Math.PI / 2, 2: Math.PI * 5 / 6, 3: Math.PI / 6 };
   const RINGS = [0.25, 0.5, 0.75, 1].map(f => R0 + f * (R1 - R0));
   const o = document.createElement('div'); o.className = 'o'; o.textContent = texts[1].trim().replace(/([.!?。！？])\s+/g, '$1\n'); W.appendChild(o); const RL = $('fR');
-  const pn = {}, pl = {}; [2, 3].forEach(s => { const p = document.createElement('div'); p.className = 'pn'; p.textContent = texts[s]; RL.appendChild(p); pn[s] = p; pl[s] = [0, 0, 0, 0]; });
-  all.forEach((sp, i) => { sp.r = R0 + (sp.el ? 0.92 + rnd() * 0.33 : sp.d) * (R1 - R0); sp.a = mid[sp.slot] + (rnd() - 0.5) * (Math.PI * 2 / 3) * 0.96; sp.sz = 0.55 + Math.pow(rnd(), 1.6) * 2.2;
+  const pn = {}, pl = {}, nd = { 1: [0, 0] }; [2, 3].forEach(s => { const p = document.createElement('div'); p.className = 'pn'; p.textContent = texts[s]; RL.appendChild(p); pn[s] = p; const a = mid[s]; nd[s] = [Math.cos(a) * RN, Math.sin(a) * RN]; p.style.left = nd[s][0] + 'px'; p.style.top = nd[s][1] + 'px'; pl[s] = [Math.cos(a) * 1500, Math.sin(a) * 1500, Math.cos(a) * (RN - 380), Math.sin(a) * (RN - 380)]; });
+  const place = sp => { const i = all.length; sp.r = R0 + (sp.el ? 0.92 + rnd() * 0.33 : sp.d) * (R1 - R0); sp.a = mid[sp.slot] + (rnd() - 0.5) * (Math.PI * 2 / 3) * 0.96; sp.sz = 0.55 + Math.pow(rnd(), 1.6) * 2.2;
     const e = document.createElement('div'); e.className = 'sp'; e.dataset.i = i; e.style.setProperty('--s', sp.sz.toFixed(2));
     if (sp.el) e.appendChild(sp.el); else { const t = document.createElement('div'); t.className = 'tx'; const tt = [...sp.text.replace(/\s*\n\s*/g, ' ')]; t.textContent = tt.length > 120 ? tt.slice(0, 120).join('') + '…' : tt.join(''); e.appendChild(t); }
-    RL.appendChild(e); sp.dom = e; sp.l = [0, 0, 0, 0]; });
+    const x = Math.cos(sp.a) * sp.r, y = Math.sin(sp.a) * sp.r; sp.x = x; sp.y = y; e.style.left = x + 'px'; e.style.top = y + 'px'; const [nx0, ny0] = nd[sp.slot], an = Math.atan2(y - ny0, x - nx0), g = sp.slot === 1 ? 1550 : 520; sp.l = [nx0 + Math.cos(an) * g, ny0 + Math.sin(an) * g, x, y];
+    RL.appendChild(e); sp.dom = e; all.push(sp); };
+  /* thumbnails of motion are small copies of one still (the full-size working canvas is shared and reused), so a phone does not hold dozens of large canvases */
+  const WORK = { s: Object.assign(document.createElement('canvas'), { width: 1600, height: 900 }), m: Object.assign(document.createElement('canvas'), { width: 960, height: 540 }) };
+  const thumbOf = src => { const c = document.createElement('canvas'); c.width = TW; c.height = Math.round(TW * src.height / src.width); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c; };
+  const gather = async () => {
+    for (const [slot, code] of PATHS) for (const rule of Object.keys(RULES)) { $('fN').textContent = `gathering… ${code} ${rule}`;
+      await locked(async () => { useSlot(slot); cur = rule; let r; try { r = await MATS[rule](); } catch (e) { r = { mats: [] }; }
+        for (const m0 of (r.mats || [])) { const m = Object.assign({ exp: rule }, m0); if (m.kind === 'sound' || isProc(m)) continue; const sp = { slot, code, rule, cap: String(shortCap(m)).replace(/^\d{3}\s+/, '') };
+          try {
+            if (m.kind === 'motion' && m.mot.score) { const a = await scoreAnim(m.mot), w = WORK.s.getContext('2d'); scoreDraw(a, w, a.dur * 0.45, ''); sp.el = thumbOf(WORK.s); sp.d = 1; sp.score = m.mot; }
+            else if (m.kind === 'motion') { const sc = await motScan(m.mot), w = WORK.m.getContext('2d'); motFrame(w, sc, 0.05 + (motDur(sc, m.mot.speed) - 0.35) * 0.5, m.mot.type, m.mot.speed); sp.el = thumbOf(WORK.m); sp.d = 1; sp.scan = sc; sp.mot = m.mot; }
+            else if (m.kind === 'visual' || m.kind === 'art' || m.kind === 'build') { const svg0 = m.svg || (m.kind === 'art' ? artSVG(m.rows) : buildSVG(m.build)); const img = await imgOf(m.kind === 'visual' ? visualOnly(svg0) : svg0); if (!img) continue; img.decoding = 'async'; sp.el = img; sp.d = 1; }
+            else { const t = String(m.text || (m.rows || []).join('\n')); if (!t.trim()) continue; sp.text = t; sp.d = dist(t, ORIGINAL); }
+          } catch (e) { continue; }
+          place(sp); }
+        ANIM.clear(); /* the moving scores' sound is not kept: it is made again when one is opened */
+        useSlot(keep); });
+      kick(); await new Promise(r => setTimeout(r, 0)); /* let the page paint and answer between rules */ }
+    cur = SINGLE || store.get('exp001-cur', '01'); $('fN').textContent = `${all.length} worlds`;
+    window.__field = all.map(s => [s.slot, s.rule, s.el ? 'pic' : 'text', +(s.d || 0).toFixed(2)]); };
   let th = 0, thT = 0;
-  /* everything is placed once; turning only rotates one layer (and keeps each result and translation upright), so nothing is recalculated while it turns */
-  const nd = { 1: [0, 0] }; [2, 3].forEach(s => { const a = mid[s]; nd[s] = [Math.cos(a) * RN, Math.sin(a) * RN]; pn[s].style.left = nd[s][0] + 'px'; pn[s].style.top = nd[s][1] + 'px'; pl[s] = [Math.cos(a) * 1500, Math.sin(a) * 1500, Math.cos(a) * (RN - 380), Math.sin(a) * (RN - 380)]; });
-  all.forEach(sp => { const x = Math.cos(sp.a) * sp.r, y = Math.sin(sp.a) * sp.r; sp.x = x; sp.y = y; sp.dom.style.left = x + 'px'; sp.dom.style.top = y + 'px'; const [nx0, ny0] = nd[sp.slot], an = Math.atan2(y - ny0, x - nx0), g = sp.slot === 1 ? 1550 : 520; sp.l = [nx0 + Math.cos(an) * g, ny0 + Math.sin(an) * g, x, y]; });
-  /* while turning or zooming the field runs on fast layers (which are pictures of their first size); 0.2 s after it stops they are dropped, so text and pictures are drawn sharp at the size they are seen */
-  let lastMove = 0; const moved = () => { lastMove = performance.now(); if (!ov.classList.contains('moving')) ov.classList.add('moving'); };
-  const settle = () => { if (ov.classList.contains('moving') && performance.now() - lastMove > 200) ov.classList.remove('moving'); requestAnimationFrame(settle); }; requestAnimationFrame(settle);
-  let dirty = true; const spin = () => { const d = thT - th; if (Math.abs(d) > 0.0003) { th += d * 0.2; RL.style.setProperty('--th', th + 'rad'); dirty = true; moved(); } else if (d) { th = thT; RL.style.setProperty('--th', th + 'rad'); dirty = true; } requestAnimationFrame(spin); }; requestAnimationFrame(spin);
-  $('fN').textContent = `${all.length} worlds`; $('fM').remove();
+  /* one animation loop, running only while something moves (turning, zooming, a redraw); it sleeps when nothing changes and while the page is hidden */
+  let lastMove = 0, dirty = true, running = false, step = () => false; const moved = () => { lastMove = performance.now(); if (!ov.classList.contains('moving')) ov.classList.add('moving'); };
+  const kick = () => { if (running || document.hidden) return; running = true; requestAnimationFrame(tick); };
+  const tick = () => { let busy = false; const d = thT - th; if (Math.abs(d) > 0.0003) { th += d * 0.2; RL.style.setProperty('--th', th + 'rad'); dirty = true; moved(); busy = true; } else if (d) { th = thT; RL.style.setProperty('--th', th + 'rad'); dirty = true; }
+    if (step()) busy = true; if (dirty) { dirty = false; drawLines(); }
+    if (ov.classList.contains('moving')) { if (performance.now() - lastMove > 200) ov.classList.remove('moving'); else busy = true; }
+    if (busy && !document.hidden) requestAnimationFrame(tick); else running = false; };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { dirty = true; kick(); } });
+  $('fM').remove(); $('fN').textContent = 'gathering…';
   /* a few symbols scattered on the background, as in Otherwise Press (same shapes): fixed to the screen, so they stay while the field turns and zooms; kept clear of the title and the middle. A new scatter at each visit */
   { const ORN = (() => { const st5 = (r1, r2) => 'M' + Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? r2 : r1; return (r * Math.cos(a)).toFixed(3) + ' ' + (r * Math.sin(a)).toFixed(3); }).join('L') + 'Z';
       const ci = r => `M${-r} 0a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`, sp = 'M0 -1Q.13 -.13 1 0Q.13 .13 0 1Q-.13 .13 -1 0Q-.13 -.13 0 -1Z', wave = 'M-1.2 0C-.95 -.45 -.65 -.45 -.4 0S.15 .45 .4 0S.95 -.45 1.2 0';
@@ -26816,22 +26830,22 @@ if (window.WORKS_FIELD) (async () => {
      Zoom: pinch with two fingers (or + / −). Never smaller than the whole view. Only when zoomed in can a drag move the view */
   const home = () => ({ k: Math.min(innerWidth, innerHeight) / (R1 * 1.27), x: innerWidth / 2, y: innerHeight / 2 }), fitK = () => Math.min(innerWidth, innerHeight) / (R1 * 1.25 * 2.1); /* first view: closer, the results readable; − zooms out to the whole field */
   let { k, x: tx, y: ty } = home(), kT = k, txT = tx, tyT = ty;
-  const apply = () => { W.style.transform = `translate(${tx}px,${ty}px) scale(${k})`; dirty = true; if (typeof moved === 'function') moved(); }; apply();
+  const apply = () => { W.style.transform = `translate(${tx}px,${ty}px) scale(${k})`; dirty = true; moved(); }; apply();
   /* the lines are drawn on a canvas in screen pixels, so they keep their thickness at every zoom while the results stay fast layers.
      Hover: the chosen line is twice as thick and black; a result of a translation lights up both lines, original → translation → result */
   const CV = $('fC'), cx = CV.getContext('2d');
-  const drawLines = () => { const dpr = devicePixelRatio || 1, w = innerWidth, h = innerHeight; if (CV.width !== Math.round(w * dpr) || CV.height !== Math.round(h * dpr)) { CV.width = Math.round(w * dpr); CV.height = Math.round(h * dpr); }
+  const drawLines = () => { const dpr = DPR(), w = innerWidth, h = innerHeight; if (CV.width !== Math.round(w * dpr) || CV.height !== Math.round(h * dpr)) { CV.width = Math.round(w * dpr); CV.height = Math.round(h * dpr); }
     cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, CV.width, CV.height); const c = Math.cos(th) * k * dpr, sn = Math.sin(th) * k * dpr; cx.setTransform(c, sn, -sn, c, tx * dpr, ty * dpr); const px = 1 / (k * dpr), focus = onI >= 0 || onT > 0;
     cx.strokeStyle = '#111'; cx.setLineDash([2 * px, 6 * px]); cx.globalAlpha = 0.08; cx.lineWidth = px; RINGS.forEach(r => { cx.beginPath(); cx.arc(0, 0, r, 0, Math.PI * 2); cx.stroke(); }); cx.setLineDash([]);
     const seg = (l, a, wd) => { cx.globalAlpha = a; cx.lineWidth = wd * px; cx.beginPath(); cx.moveTo(l[0], l[1]); cx.lineTo(l[2], l[3]); cx.stroke(); };
     [2, 3].forEach(s => seg(pl[s], focus ? 0.25 : 0.8, 0.7));
     cx.globalAlpha = focus ? 0.12 : 0.32; cx.lineWidth = 0.5 * px; cx.beginPath(); all.forEach((sp, i) => { if (i === onI) return; cx.moveTo(sp.l[0], sp.l[1]); cx.lineTo(sp.l[2], sp.l[3]); }); cx.stroke();
     if (onI >= 0) { const sp = all[onI]; if (sp.slot !== 1) seg(pl[sp.slot], 1, 1.4); seg(sp.l, 1, 1.4); } if (onT) seg(pl[onT], 1, 1.4); cx.globalAlpha = 1; };
-  const lineLoop = () => { if (dirty) { dirty = false; drawLines(); } requestAnimationFrame(lineLoop); }; requestAnimationFrame(lineLoop);
+  
   const clampView = () => { const h = home(); if (kT <= h.k * 1.001) { txT = h.x; tyT = h.y; return; } const lim = R1 * 1.3 * kT; txT = Math.max(h.x - lim, Math.min(h.x + lim, txT)); tyT = Math.max(h.y - lim, Math.min(h.y + lim, tyT)); };
   const zoomAt = (cx, cy, f) => { const h = home(), nk = Math.min(h.k * 8, Math.max(fitK(), kT * f)); txT = cx - (cx - txT) * nk / kT; tyT = cy - (cy - tyT) * nk / kT; kT = nk; clampView(); };
   const goHome = () => { const h = home(); kT = h.k; txT = h.x; tyT = h.y; thT = Math.round(thT / (Math.PI * 2)) * Math.PI * 2; };
-  const ease = () => { const d = Math.abs(kT - k) / k + (Math.abs(txT - tx) + Math.abs(tyT - ty)) / 100; if (d > 0.002) { k += (kT - k) * 0.18; tx += (txT - tx) * 0.18; ty += (tyT - ty) * 0.18; apply(); } else if (d > 0) { k = kT; tx = txT; ty = tyT; apply(); } requestAnimationFrame(ease); }; requestAnimationFrame(ease);
+  step = () => { const d = Math.abs(kT - k) / k + (Math.abs(txT - tx) + Math.abs(tyT - ty)) / 100; if (d > 0.002) { k += (kT - k) * 0.18; tx += (txT - tx) * 0.18; ty += (tyT - ty) * 0.18; apply(); return true; } if (d > 0) { k = kT; tx = txT; ty = tyT; apply(); } return false; };
   addEventListener('resize', () => { dirty = true; if (Math.abs(kT - home().k) < 1e-9 || kT < home().k) goHome(); clampView(); });
   /* how much a movement (dx, dy) at screen point (px, py) turns the field around its centre */
   const turnBy = (px, py, dx, dy) => { const rx = px - tx, ry = py - ty, r2 = rx * rx + ry * ry; if (r2 < 400) return (dx + dy) * 0.002; return (rx * dy - ry * dx) / r2; };
@@ -26839,20 +26853,22 @@ if (window.WORKS_FIELD) (async () => {
     if (e.ctrlKey) { zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.01)); return; }
     thT += turnBy(e.clientX, e.clientY, -e.deltaX, -e.deltaY); }, { passive: false });
   /* click (not drag) on a result: it opens large, alone on the page; motion plays. Click again or Esc to go back */
-  let zRun = 0; const zClose = () => { $('fZ').classList.remove('on'); $('fZi').innerHTML = ''; zRun++; $('fB').textContent = ''; setHover(-1, 0); };
-  const zOpenText = (text, cap) => { const box = $('fZi'); box.innerHTML = ''; zRun++; const t = document.createElement('div'); t.className = 'tx big'; t.textContent = text; box.appendChild(t); $('fZ').classList.add('on'); $('fB').textContent = cap; };
-  const zOpen = i => { const sp = all[i], box = $('fZi'); box.innerHTML = ''; const my = ++zRun;
+  let zRun = 0, zRelease = null, lastTap = 0; /* a tap that opens or closes the large view does not count toward a double tap */
+  const zClose = () => { lastTap = -1e9; $('fZ').classList.remove('on'); $('fZi').innerHTML = ''; zRun++; if (zRelease) { zRelease(); zRelease = null; } $('fB').textContent = ''; setHover(-1, 0); };
+  const zOpenText = (text, cap) => { lastTap = -1e9; const box = $('fZi'); box.innerHTML = ''; zRun++; const t = document.createElement('div'); t.className = 'tx big'; t.textContent = text; box.appendChild(t); $('fZ').classList.add('on'); $('fB').textContent = cap; };
+  const zOpen = i => { lastTap = -1e9; const sp = all[i], box = $('fZi'); box.innerHTML = ''; const my = ++zRun;
     if (sp.text) { const t = document.createElement('div'); t.className = 'tx' + ([...sp.text].length > 260 ? ' s' : ''); t.textContent = sp.text; box.appendChild(t); }
-    else if (sp.anim) { const c = document.createElement('canvas'); c.width = 1600; c.height = 900; box.appendChild(c); const x = c.getContext('2d'), a = sp.anim, t0 = performance.now(); const tick = now => { if (my !== zRun) return; scoreDraw(a, x, ((now - t0) / 1000) % (a.dur + 0.6), ''); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
-    else if (sp.scan) { const c = document.createElement('canvas'); c.width = 1920; c.height = 1080; box.appendChild(c); const x = c.getContext('2d'), fr = document.createElement('canvas'); fr.width = 960; fr.height = 540; const fx = fr.getContext('2d'), D = motDur(sp.scan, sp.mot.speed), t0 = performance.now(); const tick = now => { if (my !== zRun) return; const t = ((now - t0) / 1000) % (D + 0.6); motFrame(fx, sp.scan, Math.min(t, D - 0.3) + 0.05, sp.mot.type, sp.mot.speed); x.fillStyle = '#fff'; x.fillRect(0, 0, 1920, 1080); x.drawImage(fr, 0, 0, 1920, 1080); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+    else if (sp.score) { const c = document.createElement('canvas'); c.width = 1600; c.height = 900; box.appendChild(c); const x = c.getContext('2d'); x.drawImage(sp.el, 0, 0, 1600, 900); let release; const hold = new Promise(r => release = r); zRelease = release;
+      locked(async () => { if (my !== zRun) return; useSlot(sp.slot); const a = await scoreAnim(sp.score), t0 = performance.now(); const tick = now => { if (my !== zRun) return; scoreDraw(a, x, ((now - t0) / 1000) % (a.dur + 0.6), ''); requestAnimationFrame(tick); }; if (my === zRun) requestAnimationFrame(tick); await hold; ANIM.clear(); useSlot(keep); }); }
+    else if (sp.scan) { const c = document.createElement('canvas'); c.width = TOUCH ? 960 : 1920; c.height = TOUCH ? 540 : 1080; box.appendChild(c); const x = c.getContext('2d'), fr = TOUCH ? c : document.createElement('canvas'); fr.width = 960; fr.height = 540; const fx = fr.getContext('2d'), D = motDur(sp.scan, sp.mot.speed), t0 = performance.now(); const tick = now => { if (my !== zRun) return; const t = ((now - t0) / 1000) % (D + 0.6); motFrame(fx, sp.scan, Math.min(t, D - 0.3) + 0.05, sp.mot.type, sp.mot.speed); if (fr !== c) { x.fillStyle = '#fff'; x.fillRect(0, 0, 1920, 1080); x.drawImage(fr, 0, 0, 1920, 1080); } requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
     else { const im = new Image(); im.src = sp.el.src; box.appendChild(im); }
-    $('fZ').classList.add('on'); $('fB').textContent = `${sp.cap}${sp.el && !sp.text ? '' : `  ·  ${Math.round(sp.d * 100)}% changed`}`; };
+    $('fZ').classList.add('on'); kick(); $('fB').textContent = `${sp.cap}${sp.el && !sp.text ? '' : `  ·  ${Math.round(sp.d * 100)}% changed`}`; };
   addEventListener('keydown', e => { if (e.key === 'Escape') zClose(); if (e.key === 'ArrowRight') thT += Math.PI / 9; if (e.key === 'ArrowLeft') thT -= Math.PI / 9; if (e.key === '0' || e.key === 'Home') goHome(); if (e.key === '+' || e.key === '=') zoomAt(innerWidth / 2, innerHeight / 2, 1.4); if (e.key === '-') zoomAt(innerWidth / 2, innerHeight / 2, 1 / 1.4); });
   ov.addEventListener('dblclick', e => { if (!e.target.closest('.sp')) goHome(); });
   $('fH').onclick = e => { e.stopPropagation(); goHome(); }; $('fZp').onclick = e => { e.stopPropagation(); zoomAt(innerWidth / 2, innerHeight / 2, 1.4); }; $('fZm').onclick = e => { e.stopPropagation(); zoomAt(innerWidth / 2, innerHeight / 2, 1 / 1.4); };
   ['fH', 'fZp', 'fZm'].forEach(id => $(id).addEventListener('pointerdown', e => e.stopPropagation()));
-  let dr = null; ov.addEventListener('pointerdown', e => { if ($('fZ').classList.contains('on')) { zClose(); return; } dr = [e.clientX, e.clientY, txT, tyT, e.clientX, e.clientY]; ov.classList.add('drag'); ov.setPointerCapture(e.pointerId); });
-  ov.addEventListener('pointermove', e => { if (!dr) return; if (kT > home().k * 1.001) { txT = dr[2] + e.clientX - dr[0]; tyT = dr[3] + e.clientY - dr[1]; clampView(); } else { thT += turnBy(e.clientX, e.clientY, e.clientX - dr[4], e.clientY - dr[5]); } dr[4] = e.clientX; dr[5] = e.clientY; });
+  let dr = null; ov.addEventListener('pointerdown', e => { if ($('fZ').classList.contains('on')) { zClose(); return; } dr = [e.clientX, e.clientY, txT, tyT, e.clientX, e.clientY]; ov.classList.add('drag'); try { ov.setPointerCapture(e.pointerId); } catch (er) {} });
+  ov.addEventListener('pointermove', e => { if (!dr || pinch) return; if (kT > home().k * 1.001) { txT = dr[2] + e.clientX - dr[0]; tyT = dr[3] + e.clientY - dr[1]; clampView(); } else { thT += turnBy(e.clientX, e.clientY, e.clientX - dr[4], e.clientY - dr[5]); } dr[4] = e.clientX; dr[5] = e.clientY; });
   ov.addEventListener('pointerup', e => { const was = dr; dr = null; ov.classList.remove('drag'); if (!was || Math.hypot(e.clientX - was[0], e.clientY - was[1]) > 5) return; if (document.elementsFromPoint(e.clientX, e.clientY).includes(o)) return zOpenText(o.textContent, 'Original (EN)'); const [i, tr] = pick(e.clientX, e.clientY); if (i >= 0) return zOpen(i); if (tr) zOpenText(pn[tr].textContent, tr === 2 ? 'Translation (JA)' : 'Translation (KO)'); });
   /* hover: a result, a translation, or a line. Lines answer too, so even at the first view one can run the pointer over the threads and draw a result by chance, like a lottery.
      The chosen line is black and thicker, the rest fade; a result of a translation lights both lines (original → translation → result); a translation lights the line from the original */
@@ -26865,7 +26881,15 @@ if (window.WORKS_FIELD) (async () => {
     if (i >= 0) { const sp = all[i]; sp.dom.classList.add('on'); $('fB').textContent = `${sp.cap}${sp.el ? '' : `  ·  ${Math.round(sp.d * 100)}% changed`}`; } else $('fB').textContent = t ? (t === 2 ? 'Translation (JA)' : 'Translation (KO)') : ''; };
   ov.addEventListener('pointermove', e => { if ($('fZ').classList.contains('on') || dr) return; const [i, t] = pick(e.clientX, e.clientY); setHover(i, t); });
   ov.addEventListener('pointerleave', () => setHover(-1, 0));
-  window.__field = all.map(s => [s.slot, s.rule, s.el ? 'pic' : 'text', +(s.d || 0).toFixed(2)]);
+  ['wheel', 'pointerdown', 'pointermove', 'pointerup', 'dblclick'].forEach(t => ov.addEventListener(t, kick, { passive: true })); addEventListener('keydown', kick); addEventListener('resize', kick);
+  /* touch: two fingers pinch to zoom, double tap goes back to the first view; the page itself does not zoom */
+  const PT = new Map(); let pinch = null; lastTap = 0;
+  ov.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; PT.set(e.pointerId, [e.clientX, e.clientY]); if (PT.size === 2) { const [a, b] = [...PT.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) }; dr = null; } });
+  ov.addEventListener('pointermove', e => { if (!PT.has(e.pointerId)) return; PT.set(e.pointerId, [e.clientX, e.clientY]); if (pinch && PT.size === 2) { const [a, b] = [...PT.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d > 0) { zoomAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, d / pinch.d); pinch.d = d; } } });
+  const ptEnd = e => { if (!PT.has(e.pointerId)) return; PT.delete(e.pointerId); if (PT.size < 2) pinch = null; if (e.type === 'pointerup' && PT.size === 0 && !e.target.closest('.ctl')) { const now = performance.now(); if (lastTap < -1e8) { lastTap = 0; return; } if (now - lastTap < 300 && !$('fZ').classList.contains('on')) { goHome(); lastTap = 0; } else lastTap = now; } };
+  ov.addEventListener('pointerup', ptEnd); ov.addEventListener('pointercancel', ptEnd);
+  ['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+  gather();
 })();
 if (!window.WORKS_FIELD && (location.hash === '#video' || window.WORKS_VIDEO)) (async () => {
   /* ===== Works: the connection video. One sentence → three paths (no translation / Japanese / Korean) → rules 01–08.
